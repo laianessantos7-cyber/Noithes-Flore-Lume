@@ -1,4 +1,5 @@
-// Floré Lume — catálogo, filtros, carrinho e finalização pelo WhatsApp
+
+// Noithes Florè Lume — catálogo, filtros, carrinho e WhatsApp
 
 const produtos = [
     {
@@ -22,6 +23,39 @@ const produtos = [
         colecao: "classica",
         imagem: "assets/bubby.jpg",
         selo: ""
+    },
+    {
+        id: "home-spray-lavanda",
+        nome: "Home Spray Lavanda",
+        descricao: "Uma fragrância delicada e relaxante para deixar seu ambiente perfumado e aconchegante.",
+        preco: 29.90,
+        precoAntigo: null,
+        categoria: "home-spray",
+        colecao: "classica",
+        imagem: "assets/home-spray-lavanda.jpg",
+        selo: ""
+    },
+    {
+        id: "home-spray-pitanga-negra",
+        nome: "Home Spray Pitanga Negra",
+        descricao: "Uma fragrância marcante e envolvente para perfumar seu ambiente com elegância.",
+        preco: 29.90,
+        precoAntigo: null,
+        categoria: "home-spray",
+        colecao: "classica",
+        imagem: "assets/home-spray-pitanga-negra.jpg",
+        selo: ""
+    },
+    {
+        id: "home-spray-cha-branco",
+        nome: "Home Spray Chá Branco",
+        descricao: "Uma fragrância suave e sofisticada para proporcionar frescor e aconchego.",
+        preco: 29.90,
+        precoAntigo: null,
+        categoria: "home-spray",
+        colecao: "classica",
+        imagem: "assets/home-spray-cha-branco.jpg",
+        selo: ""
     }
 ];
 
@@ -44,6 +78,7 @@ const formatarPreco = valor =>
         currency: "BRL"
     });
 
+// Exibir produtos
 function renderizarProdutos() {
     if (!productsGrid) return;
 
@@ -61,7 +96,7 @@ function renderizarProdutos() {
 
     if (!filtrados.length) {
         productsGrid.innerHTML =
-            '<p class="empty-products">Nenhuma vela encontrada nesta categoria ou coleção.</p>';
+            '<p class="empty-products">Nenhum produto encontrado nesta categoria ou coleção.</p>';
         return;
     }
 
@@ -100,6 +135,7 @@ function renderizarProdutos() {
     `).join("");
 }
 
+// Adicionar produto ao carrinho
 function adicionarAoCarrinho(item) {
     const existente = carrinho.find(produto => produto.id === item.id);
 
@@ -112,6 +148,7 @@ function adicionarAoCarrinho(item) {
     atualizarCarrinho();
 }
 
+// Alterar quantidade
 function alterarQuantidade(id, alteracao) {
     const item = carrinho.find(produto => produto.id === id);
 
@@ -126,12 +163,16 @@ function alterarQuantidade(id, alteracao) {
     atualizarCarrinho();
 }
 
+// Remover produto
 function removerDoCarrinho(id) {
     carrinho = carrinho.filter(produto => produto.id !== id);
     atualizarCarrinho();
 }
 
+// Atualizar carrinho
 function atualizarCarrinho() {
+    if (!cartCount || !cartTotal || !cartItemsList) return;
+
     const quantidadeTotal = carrinho.reduce(
         (total, item) => total + item.quantidade, 0
     );
@@ -145,7 +186,7 @@ function atualizarCarrinho() {
 
     if (!carrinho.length) {
         cartItemsList.innerHTML =
-            '<p class="cart-empty">Seu carrinho está vazio. Escolha suas velas favoritas!</p>';
+            '<p class="cart-empty">Seu carrinho está vazio. Escolha seus produtos favoritos!</p>';
         return;
     }
 
@@ -176,13 +217,19 @@ function atualizarCarrinho() {
     `).join("");
 }
 
+// Abrir carrinho
 function abrirCarrinho() {
+    if (!cartDrawer) return;
+
     cartDrawer.classList.add("open");
     cartDrawer.setAttribute("aria-hidden", "false");
     document.body.classList.add("no-scroll");
 }
 
+// Fechar carrinho
 function fecharCarrinho() {
+    if (!cartDrawer) return;
+
     cartDrawer.classList.remove("open");
     cartDrawer.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
@@ -193,8 +240,18 @@ document.querySelectorAll(".cat-btn").forEach(botao => {
     botao.addEventListener("click", () => {
         categoriaAtual = botao.dataset.category;
 
+        // Reiniciar o filtro de coleção
+        colecaoAtual = "all";
+
         document.querySelectorAll(".cat-btn").forEach(item => {
             item.classList.toggle("active", item === botao);
+        });
+
+        document.querySelectorAll(".col-btn").forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.dataset.collection === "all"
+            );
         });
 
         renderizarProdutos();
@@ -215,29 +272,31 @@ document.querySelectorAll(".col-btn").forEach(botao => {
 });
 
 // Adicionar produto ao carrinho
-productsGrid.addEventListener("click", event => {
-    const botao = event.target.closest("[data-add-product]");
+if (productsGrid) {
+    productsGrid.addEventListener("click", event => {
+        const botao = event.target.closest("[data-add-product]");
 
-    if (!botao) return;
+        if (!botao) return;
 
-    const produto = produtos.find(
-        item => item.id === botao.dataset.addProduct
-    );
+        const produto = produtos.find(
+            item => item.id === botao.dataset.addProduct
+        );
 
-    if (produto) {
-        adicionarAoCarrinho({ ...produto });
-    }
-});
+        if (produto) {
+            adicionarAoCarrinho({ ...produto });
+        }
+    });
+}
 
 // Abrir e fechar carrinho
-document.getElementById("cartBtn").addEventListener("click", abrirCarrinho);
+document.getElementById("cartBtn")?.addEventListener("click", abrirCarrinho);
 
-document.getElementById("closeCartBtn").addEventListener("click", fecharCarrinho);
+document.getElementById("closeCartBtn")?.addEventListener("click", fecharCarrinho);
 
-document.querySelector("[data-close-cart]").addEventListener("click", fecharCarrinho);
+document.querySelector("[data-close-cart]")?.addEventListener("click", fecharCarrinho);
 
 // Alterar quantidade e remover produtos
-cartItemsList.addEventListener("click", event => {
+cartItemsList?.addEventListener("click", event => {
     const quantidade = event.target.closest("[data-quantity]");
     const remover = event.target.closest("[data-remove]");
 
@@ -254,41 +313,103 @@ cartItemsList.addEventListener("click", event => {
 });
 
 // Vela personalizada
-document.getElementById("customCandleForm").addEventListener("submit", event => {
-    event.preventDefault();
+const customCandleForm = document.getElementById("customCandleForm");
 
-    const aroma = document.querySelector(
-        'input[name="customScent"]:checked'
-    ).value;
+if (customCandleForm) {
+    customCandleForm.addEventListener("submit", event => {
+        event.preventDefault();
 
-    const pote = document.querySelector(
-        'input[name="customJar"]:checked'
-    ).value;
+        const aromaSelecionado = document.querySelector(
+            'input[name="customScent"]:checked'
+        );
 
-    const rotulo = document.getElementById("customLabel").value.trim();
+        const poteSelecionado = document.querySelector(
+            'input[name="customJar"]:checked'
+        );
 
-    adicionarAoCarrinho({
-        id: `personalizada-${Date.now()}`,
-        nome: "Vela Personalizada",
-        preco: PRECO_PERSONALIZADA,
-        quantidade: 1,
-        detalhes: `Aroma: ${aroma} | Recipiente: ${pote} | Rótulo: ${rotulo}`
+        if (!aromaSelecionado || !poteSelecionado) {
+            alert("Selecione o aroma e o recipiente da sua vela.");
+            return;
+        }
+
+        const aroma = aromaSelecionado.value;
+        const pote = poteSelecionado.value;
+        const rotulo = document.getElementById("customLabel")?.value.trim() || "";
+
+        adicionarAoCarrinho({
+            id: `personalizada-${Date.now()}`,
+            nome: "Vela Personalizada",
+            preco: PRECO_PERSONALIZADA,
+            quantidade: 1,
+            detalhes: `Aroma: ${aroma} | Recipiente: ${pote} | Rótulo: ${rotulo}`
+        });
+
+        event.target.reset();
+        abrirCarrinho();
     });
+}
 
-    event.target.reset();
-    abrirCarrinho();
-});
+// Solicitação de orçamento — Ateliê de Personalização
+const customQuoteForm = document.getElementById("customQuoteForm");
+
+if (customQuoteForm) {
+    customQuoteForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const nome = document.getElementById("quoteName").value.trim();
+        const telefone = document.getElementById("quotePhone").value.trim();
+        const produto = document.getElementById("quoteProduct").value;
+        const ocasiao = document.getElementById("quoteOccasion").value.trim();
+        const aroma = document.getElementById("quoteScent").value;
+        const quantidade = document.getElementById("quoteQuantity").value.trim();
+        const data = document.getElementById("quoteDeadline").value;
+        const ideia = document.getElementById("quoteIdea").value.trim();
+
+        if (!nome || !telefone || !produto || !ideia) {
+            alert("Preencha os campos obrigatórios para solicitar seu orçamento.");
+            return;
+        }
+
+        const dataFormatada = data
+            ? new Date(`${data}T00:00:00`).toLocaleDateString("pt-BR")
+            : "Não informada";
+
+        const mensagem = `Olá! Gostaria de solicitar um orçamento personalizado na Noithes Florè Lume. 🕯️
+
+*Meus dados:*
+Nome: ${nome}
+Telefone: ${telefone}
+
+*Detalhes da personalização:*
+Produto desejado: ${produto}
+Ocasião/finalidade: ${ocasiao || "Não informada"}
+Fragrância: ${aroma || "Ainda não escolhi"}
+Quantidade aproximada: ${quantidade || "Não informada"}
+Data limite: ${dataFormatada}
+
+*Minha ideia:*
+${ideia}
+
+Aguardo o retorno com mais informações e o orçamento. Obrigada!`;
+
+        window.open(
+            `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    });
+}
 
 // Finalizar pedido pelo WhatsApp
-document.getElementById("whatsappBtn").addEventListener("click", () => {
+document.getElementById("whatsappBtn")?.addEventListener("click", () => {
     if (!carrinho.length) {
-        alert("Adicione pelo menos uma vela ao carrinho antes de finalizar.");
+        alert("Adicione pelo menos um produto ao carrinho antes de finalizar.");
         return;
     }
 
-    const nome = document.getElementById("clientName").value.trim();
-    const endereco = document.getElementById("clientAddress").value.trim();
-    const observacoes = document.getElementById("clientNotes").value.trim();
+    const nome = document.getElementById("clientName")?.value.trim() || "";
+    const endereco = document.getElementById("clientAddress")?.value.trim() || "";
+    const observacoes = document.getElementById("clientNotes")?.value.trim() || "";
 
     if (!nome || !endereco) {
         alert("Preencha seu nome e o bairro/cidade para entrega.");
@@ -303,7 +424,7 @@ document.getElementById("whatsappBtn").addEventListener("click", () => {
         `• ${item.nome} — ${item.quantidade}x — ${formatarPreco(item.preco * item.quantidade)}${item.detalhes ? `\n  ${item.detalhes}` : ""}`
     );
 
-    let mensagem = `Olá! Gostaria de fazer um pedido na Floré Lume. 🌿
+    let mensagem = `Olá! Gostaria de fazer um pedido na Noithes Florè Lume. 🌿
 
 *Meu pedido:*
 ${linhas.join("\n")}
@@ -331,26 +452,28 @@ Bairro/Cidade: ${endereco}`;
 const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 const mobileMenu = document.getElementById("mobileMenu");
 
-mobileMenuBtn.addEventListener("click", () => {
-    const aberto = mobileMenu.classList.toggle("open");
+if (mobileMenuBtn && mobileMenu) {
+    mobileMenuBtn.addEventListener("click", () => {
+        const aberto = mobileMenu.classList.toggle("open");
 
-    mobileMenuBtn.setAttribute("aria-expanded", String(aberto));
+        mobileMenuBtn.setAttribute("aria-expanded", String(aberto));
 
-    mobileMenuBtn.innerHTML = aberto
-        ? '<i class="fa-solid fa-xmark"></i>'
-        : '<i class="fa-solid fa-bars"></i>';
-});
-
-mobileMenu.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-        mobileMenu.classList.remove("open");
-
-        mobileMenuBtn.setAttribute("aria-expanded", "false");
-
-        mobileMenuBtn.innerHTML =
-            '<i class="fa-solid fa-bars"></i>';
+        mobileMenuBtn.innerHTML = aberto
+            ? '<i class="fa-solid fa-xmark"></i>'
+            : '<i class="fa-solid fa-bars"></i>';
     });
-});
+
+    mobileMenu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            mobileMenu.classList.remove("open");
+
+            mobileMenuBtn.setAttribute("aria-expanded", "false");
+
+            mobileMenuBtn.innerHTML =
+                '<i class="fa-solid fa-bars"></i>';
+        });
+    });
+}
 
 // Fechar carrinho com ESC
 document.addEventListener("keydown", event => {
